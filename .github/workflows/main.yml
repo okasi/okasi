@@ -1,22 +1,29 @@
 name: Metrics
 on:
-  # Schedule updates
-  schedule: [{cron: "0 */3 * * *"}]
-  # Lines below let you run workflow manually and on each commit
-  push: {branches: ["master", "main"]}
+  # Once a day is plenty for a profile card
+  schedule: [{cron: "17 4 * * *"}]
+  # Only re-render when the workflow itself changes (not on the bot's own SVG commits)
+  push:
+    branches: ["master", "main"]
+    paths: [".github/workflows/main.yml"]
   workflow_dispatch:
+concurrency:
+  group: metrics
+  cancel-in-progress: true
 jobs:
   github-metrics:
     runs-on: ubuntu-latest
+    # A healthy run takes ~1 min; fail fast instead of burning ~16 min on errors
+    timeout-minutes: 5
     steps:
       # See action.yml for all options
-      - uses: lowlighter/metrics@master
+      - uses: lowlighter/metrics@latest
         with:
           # Your GitHub token
           token: ${{ secrets.METRICS_TOKEN }}
           # GITHUB_TOKEN is a special auto-generated token restricted to current repository, which is used to push files in it
           committer_token: ${{ secrets.GITHUB_TOKEN }}
-          # Misc  
+          # Misc
           config_timezone: Europe/Stockholm
           plugin_isocalendar: yes
           plugin_isocalendar_duration: full-year
